@@ -313,4 +313,4 @@ async def async_setup_entry(
         if entity_description.enabled(coordinator.data[meter_id])
     ]
 
-    async_add_entities(entities, True)
+    async_add_entities(entities)

@@ -51,7 +51,7 @@ def async_retry(
 
             except TimeoutError as exc:
                 last_error = exc
-                api_timeout = tries * API_TIMEOUT
+                api_timeout = (tries + 1) * API_TIMEOUT
                 _LOGGER.debug(
                     "Function %s: Timeout connecting to Taipit API",
                     func.__name__,
@@ -67,13 +67,16 @@ def async_retry(
 
             if tries >= API_MAX_TRIES:
                 raise TaipitError(
-                    f"Failed after {API_MAX_TRIES} attempts: {func.__name__}"
+                    f"Failed after {API_MAX_TRIES} attempts: {func.__name__}: "
+                    f"{str(last_error) or type(last_error).__name__}"
                 ) from last_error
 
             _LOGGER.warning(
-                "Attempt %d/%d. Wait %d seconds and try again",
+                "Attempt %d/%d for %s failed (%s). Wait %d seconds and try again",
                 tries,
                 API_MAX_TRIES,
+                func.__name__,
+                str(last_error) or type(last_error).__name__,
                 api_retry_delay,
             )
             await asyncio.sleep(api_retry_delay)

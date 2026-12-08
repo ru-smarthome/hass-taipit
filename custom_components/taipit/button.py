@@ -72,4 +72,4 @@ async def async_setup_entry(
         for meter_id in coordinator.data
     ]
 
-    async_add_entities(entities, True)
+    async_add_entities(entities)

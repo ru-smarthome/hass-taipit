@@ -22,7 +22,7 @@ STATE_GOOD: Final = "good"
 STATE_VERY_GOOD: Final = "very_good"
 
 API_TIMEOUT: Final = 30
-API_MAX_TRIES: Final = 3
+API_MAX_TRIES: Final = 5
 API_RETRY_DELAY: Final = 10
 
 REQUEST_REFRESH_DEFAULT_COOLDOWN: Final = 5

@@ -29,26 +29,33 @@ async def test_async_retry_success() -> None:
     mock_fn.assert_awaited_once()
 
 
-async def test_async_retry_transient_then_success() -> None:
+async def test_async_retry_transient_then_success(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
     """Test retry on TaipitError then success."""
     mock_fn = AsyncMock(side_effect=[TaipitError("fail"), "ok"])
+    mock_fn.__name__ = "mock_fn"
     wrapped = async_retry(mock_fn)
 
     result = await wrapped()
 
     assert result == "ok"
     assert mock_fn.await_count == 2
+    assert "mock_fn failed (fail)" in caplog.text
 
 
 async def test_async_retry_exhausted() -> None:
-    """Test that 3 failures raises TaipitError."""
+    """Test that 5 failures raises TaipitError with underlying error."""
     mock_fn = AsyncMock(side_effect=TaipitError("persistent failure"))
+    mock_fn.__name__ = "mock_fn"
     wrapped = async_retry(mock_fn)
 
-    with pytest.raises(TaipitError, match="Failed after 3 attempts"):
+    with pytest.raises(
+        TaipitError, match="Failed after 5 attempts: mock_fn: persistent failure"
+    ):
         await wrapped()
 
-    assert mock_fn.await_count == 3
+    assert mock_fn.await_count == 5
 
 
 async def test_async_retry_auth_error_no_retry() -> None:

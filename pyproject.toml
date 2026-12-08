@@ -1,6 +1,6 @@
 [project]
 name = "hass-taipit"
-version = "3.1.1"
+version = "3.1.2"
 description = "Taipit Cloud Meters custom integration for Home Assistant"
 readme = "README.md"
 license = "MIT"
